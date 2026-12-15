@@ -1,0 +1,15 @@
+name: rnaseq-report
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - plotly
+  - requests
+  - scikit-learn
+  - scipy
+  - git
+  - pip
+  - pip:
+      - git+https://github.com/niekwit/rnaseq-report.git@v0.2.0

@@ -43,6 +43,7 @@ include: "rules/resources.smk"
 include: "rules/mapping.smk"
 include: "rules/deseq2.smk"
 include: "rules/plotting.smk"
+include: "rules/interactive_report.smk"
 
 
 # Target rule

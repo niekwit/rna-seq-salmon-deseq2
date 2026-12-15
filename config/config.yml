@@ -13,6 +13,12 @@ deseq2:
   # each entry produces its own set of outputs (results/deseq2/<level>/...), so
   # both can be run side by side without overwriting one another
   levels: ["gene", "transcript"]
+interactive_report: # results/interactive_report.html
+  string_db:
+    # query STRING-db (needs internet) for enrichment and networks of the
+    # up- and down-regulated genes of each comparison (gene level only)
+    run: True
+    top_genes: 100 # number of most significant genes in the network image
 resources: # computing resources
   trim:
     cpu: 4
