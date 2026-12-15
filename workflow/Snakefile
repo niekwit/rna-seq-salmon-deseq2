@@ -58,6 +58,7 @@ localrules:
     get_genome_fasta,
     get_trx_fasta,
     get_gtf,
+    string_db,
 
 
 # Save snakemake terminal output to log file

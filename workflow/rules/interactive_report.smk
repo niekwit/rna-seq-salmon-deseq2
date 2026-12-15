@@ -1,44 +1,42 @@
-if run_string_db():
-
-    rule string_db:
-        input:
-            csv="results/deseq2/gene/{comparison}.csv",
-        output:
-            enrichment="results/interactive_report/stringdb/gene/{comparison}/{direction}/enrichment.csv",
-            svg="results/interactive_report/stringdb/gene/{comparison}/{direction}/network.svg",
-            id_mapping="results/interactive_report/stringdb/gene/{comparison}/{direction}/id_mapping.csv",
-            version="results/interactive_report/stringdb/gene/{comparison}/{direction}/string_version.txt",
-            meta="results/interactive_report/stringdb/gene/{comparison}/{direction}/meta.json",
-        params:
-            species=string_db_species(),
-            fdr=config["fdr_cutoff"],
-            lfc=config["fc_cutoff"],
-            top_genes=interactive_report_config()["string_db"]["top_genes"],
-            outdir=lambda wildcards, output: os.path.dirname(output.meta),
-        wildcard_constraints:
-            comparison="|".join(COMPARISONS),
-            direction="up|down",
-        # STRING-db is queried over the internet, which cluster compute nodes
-        # often lack: run on the submitting node.
-        localrule: True
-        threads: 1
-        resources:
-            runtime=config["resources"]["plotting"]["time"],
-        conda:
-            "../envs/rnaseq-report.yml"
-        log:
-            "logs/interactive_report/string_db_{comparison}_{direction}.log",
-        shell:
-            "rnaseq-report string-db "
-            "--results {input.csv} "
-            "--direction {wildcards.direction} "
-            "--species {params.species} "
-            "--fdr {params.fdr} "
-            "--lfc {params.lfc} "
-            "--top-genes {params.top_genes} "
-            "--set gene "
-            "--outdir {params.outdir} "
-            "> {log} 2>&1"
+# Only run when interactive_report.string_db.run is set: see
+# string_db_targets(). STRING-db is queried over the internet, which cluster
+# compute nodes often lack, so this rule is in the Snakefile's localrules.
+rule string_db:
+    input:
+        csv="results/deseq2/gene/{comparison}.csv",
+    output:
+        enrichment="results/interactive_report/stringdb/gene/{comparison}/{direction}/enrichment.csv",
+        svg="results/interactive_report/stringdb/gene/{comparison}/{direction}/network.svg",
+        id_mapping="results/interactive_report/stringdb/gene/{comparison}/{direction}/id_mapping.csv",
+        version="results/interactive_report/stringdb/gene/{comparison}/{direction}/string_version.txt",
+        meta="results/interactive_report/stringdb/gene/{comparison}/{direction}/meta.json",
+    params:
+        species=string_db_species(),
+        fdr=config["fdr_cutoff"],
+        lfc=config["fc_cutoff"],
+        top_genes=interactive_report_config()["string_db"]["top_genes"],
+        outdir=lambda wildcards, output: os.path.dirname(output.meta),
+    wildcard_constraints:
+        comparison="|".join(COMPARISONS),
+        direction="up|down",
+    threads: 1
+    resources:
+        runtime=config["resources"]["plotting"]["time"],
+    conda:
+        "../envs/rnaseq-report.yml"
+    log:
+        "logs/interactive_report/string_db_{comparison}_{direction}.log",
+    shell:
+        "rnaseq-report string-db "
+        "--results {input.csv} "
+        "--direction {wildcards.direction} "
+        "--species {params.species} "
+        "--fdr {params.fdr} "
+        "--lfc {params.lfc} "
+        "--top-genes {params.top_genes} "
+        "--set gene "
+        "--outdir {params.outdir} "
+        "> {log} 2>&1"
 
 
 rule interactive_report:
