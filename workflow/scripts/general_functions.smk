@@ -47,14 +47,27 @@ def string_db_species():
     return "human" if config["genome"] == "test" else config["genome"]
 
 
-def string_db_targets():
-    """meta.json of every STRING-db query (up and down per comparison)."""
+STRING_DB_FILES = [
+    "enrichment.csv",
+    "network.svg",
+    "id_mapping.csv",
+    "string_version.txt",
+    "meta.json",
+]
+
+
+def string_db_targets(files=("meta.json",)):
+    """
+    Output files of every STRING-db query (up and down per comparison):
+    by default meta.json, which `rnaseq-report build --string` takes.
+    """
     if not run_string_db():
         return []
     return expand(
-        "results/interactive_report/stringdb/gene/{comparison}/{direction}/meta.json",
+        "results/interactive_report/stringdb/gene/{comparison}/{direction}/{file}",
         comparison=COMPARISONS,
         direction=["up", "down"],
+        file=files,
     )
 
 

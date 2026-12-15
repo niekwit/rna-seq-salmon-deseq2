@@ -49,7 +49,8 @@ rule interactive_report:
             comparison=COMPARISONS,
         ),
         vst=expand("results/deseq2/{level}/vst.csv.gz", level=LEVELS),
-        string=string_db_targets(),
+        # the report reads every STRING-db output next to each meta.json
+        string=string_db_targets(STRING_DB_FILES),
     output:
         html=report(
             "results/interactive_report.html",
