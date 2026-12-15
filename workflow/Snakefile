@@ -43,6 +43,7 @@ include: "rules/resources.smk"
 include: "rules/mapping.smk"
 include: "rules/deseq2.smk"
 include: "rules/plotting.smk"
+include: "rules/interactive_report.smk"
 
 
 # Target rule
@@ -57,6 +58,7 @@ localrules:
     get_genome_fasta,
     get_trx_fasta,
     get_gtf,
+    string_db,
 
 
 # Save snakemake terminal output to log file

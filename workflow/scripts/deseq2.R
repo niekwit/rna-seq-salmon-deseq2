@@ -106,6 +106,24 @@ if (str_length(design) == 0) {
 # Save dds to file (input for other scripts)
 save(dds, file = snakemake@output[["rdata"]])
 
+# Variance-stabilised counts for the interactive report's sample QC (PCA and
+# sample distances). blind = TRUE, as for QC. vst() estimates dispersions on
+# a subset of 1000 rows; small data sets (e.g. .test) have too few, so fall
+# back to transforming all rows.
+print("Saving variance-stabilised counts...")
+vsd <- tryCatch(
+  vst(dds, blind = TRUE),
+  error = function(e) {
+    print(paste0("vst() failed (", conditionMessage(e), "), using all rows..."))
+    varianceStabilizingTransformation(dds, blind = TRUE)
+  }
+)
+vst_df <- as.data.frame(assay(vsd))
+colnames(vst_df) <- dds$sample
+vst_df <- vst_df %>%
+  mutate(!!id_col := rownames(vsd), .before = 1)
+write_csv(vst_df, snakemake@output[["vst"]]) # gzipped: file name ends in .gz
+
 # Load reference samples
 references <- unique(samples[samples$reference == "yes", ]$comb)
 

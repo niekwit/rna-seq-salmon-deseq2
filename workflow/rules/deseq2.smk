@@ -12,6 +12,7 @@ rule deseq2:
             category="Differential Expression Analysis",
         ),
         rdata="results/deseq2/{level}/dds.RData",
+        vst="results/deseq2/{level}/vst.csv.gz",
     params:
         genome=resources.genome,
         design=config["deseq2"]["design"],

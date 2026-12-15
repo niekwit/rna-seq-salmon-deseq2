@@ -9,6 +9,15 @@ salmon-quant:
   extra_params: "" # additional arguments to pass to Salmon
 salmon-index:
   extra_params: "--gencode"
+deseq2:
+  design: "" # custom model for DESeq2
+  levels: ["gene", "transcript"] # gene and/or transcript level
+interactive_report: # results/interactive_report.html
+  string_db:
+    # query STRING-db (needs internet) for enrichment and networks of the
+    # up- and down-regulated genes of each comparison (gene level only)
+    run: True
+    top_genes: 100 # number of most significant genes in the network image
 resources: # computing resources
   trim:
     cpu: 8
@@ -26,3 +35,5 @@ resources: # computing resources
     cpu: 2
     time: 20
 ```
+
+`interactive_report.string_db.run` queries STRING-db over the internet for enrichment and networks of the significant genes in `results/interactive_report.html`. Set it to `False` when the workflow runs without internet access.

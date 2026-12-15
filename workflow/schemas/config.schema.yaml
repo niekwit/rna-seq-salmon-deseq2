@@ -40,6 +40,22 @@ properties:
         uniqueItems: true
         description: Level(s) at which to perform differential expression analysis
 
+  interactive_report:
+    type: object
+    properties:
+      string_db:
+        type: object
+        properties:
+          run:
+            type: boolean
+            default: true
+            description: Query STRING-db for enrichment of up- and down-regulated genes (needs internet)
+          top_genes:
+            type: integer
+            minimum: 1
+            default: 100
+            description: Number of most significant genes in the STRING-db network image
+
   resources:
     type: object
     properties:

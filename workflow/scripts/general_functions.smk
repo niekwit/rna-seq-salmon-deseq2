@@ -18,8 +18,80 @@ def targets():
             level=LEVELS,
             comparison=COMPARISONS,
         ),
+        "results/interactive_report.html",
     ]
     return targets
+
+
+# Tab labels in the interactive report, per DESeq2 level
+REPORT_LABELS = {"gene": "Genes", "transcript": "Transcripts"}
+
+
+def interactive_report_config():
+    """
+    The interactive_report section of the config, with defaults filled in
+    for config files written before it existed.
+    """
+    string_db = {"run": True, "top_genes": 100}
+    string_db.update((config.get("interactive_report") or {}).get("string_db") or {})
+    return {"string_db": string_db}
+
+
+def run_string_db():
+    """STRING-db enrichment runs on gene-level results only."""
+    return bool(interactive_report_config()["string_db"]["run"]) and "gene" in LEVELS
+
+
+def string_db_species():
+    """Species for STRING-db; the test genome is human chr22."""
+    return "human" if config["genome"] == "test" else config["genome"]
+
+
+STRING_DB_FILES = [
+    "enrichment.csv",
+    "network.svg",
+    "id_mapping.csv",
+    "string_version.txt",
+    "meta.json",
+]
+
+
+def string_db_targets(files=("meta.json",)):
+    """
+    Output files of every STRING-db query (up and down per comparison):
+    by default meta.json, which `rnaseq-report build --string` takes.
+    """
+    if not run_string_db():
+        return []
+    return expand(
+        "results/interactive_report/stringdb/gene/{comparison}/{direction}/{file}",
+        comparison=COMPARISONS,
+        direction=["up", "down"],
+        file=files,
+    )
+
+
+def interactive_report_args():
+    """
+    --results, --vst and --string arguments of `rnaseq-report build`: one tab
+    per DESeq2 level, and one VST matrix per level in the Samples tab.
+    """
+    args = []
+    for level in LEVELS:
+        csvs = expand(
+            "results/deseq2/{level}/{comparison}.csv",
+            level=level,
+            comparison=COMPARISONS,
+        )
+        args.append(f"--results {level} {REPORT_LABELS[level]} {' '.join(csvs)}")
+    for level in LEVELS:
+        args.append(
+            f"--vst {level} {REPORT_LABELS[level]} results/deseq2/{level}/vst.csv.gz"
+        )
+    metas = string_db_targets()
+    if metas:
+        args.append(f"--string {' '.join(metas)}")
+    return " ".join(args)
 
 
 def samples():
@@ -56,7 +128,9 @@ def samples():
             )
     if len(not_found) != 0:
         not_found = "\n".join(not_found)
-        raise ValueError(f"Could not find read files for the following sample(s):\n{not_found}")
+        raise ValueError(
+            f"Could not find read files for the following sample(s):\n{not_found}"
+        )
 
     return SAMPLES
 

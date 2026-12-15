@@ -68,6 +68,12 @@ deseq2:
   # each entry produces its own set of outputs (results/deseq2/<level>/...), so
   # both can be run side by side without overwriting one another
   levels: ["gene", "transcript"]
+interactive_report: # results/interactive_report.html
+  string_db:
+    # query STRING-db (needs internet) for enrichment and networks of the
+    # up- and down-regulated genes of each comparison (gene level only)
+    run: True
+    top_genes: 100 # number of most significant genes in the network image
 resources: # computing resources
   trim:
     cpu: 8
@@ -87,6 +93,8 @@ resources: # computing resources
 ```
 
 `genome`/`gencode_genome_build` select which Ensembl/Gencode reference is downloaded automatically; `deseq2.design` can be left empty to use the default `~comb` (or `~batch + comb`, if a `batch` column is present) design, or set to a custom R formula referencing the `samples.csv` columns. `deseq2.levels` controls whether differential expression is run at the gene level, the transcript level, or both — set it to `["gene"]`, `["transcript"]`, or `["gene", "transcript"]`.
+
+`interactive_report.string_db.run` sends the up- and down-regulated genes of each gene-level comparison (`padj < fdr_cutoff` and `|log2FC| > fc_cutoff`) to [STRING-db](https://string-db.org) for functional enrichment and a protein network. This needs internet access; the rule runs on the node that submits jobs, not on cluster compute nodes. Set it to `False` to build the interactive report without STRING-db. `interactive_report` can be left out of older config files: the defaults above are used.
 
 ### Running the workflow
 
@@ -127,6 +135,8 @@ Results are written to `results/`, notably:
 - `results/deseq2/{level}/{comparison}.csv` – DESeq2 results per pairwise comparison, for each configured `level` (`gene` and/or `transcript`)
 - `results/plots/{level}/pca.pdf`, `results/plots/{level}/sample_distance.pdf`, `results/plots/mapping_rates.pdf`, `results/plots/mapping_rates.csv`
 - `results/plots/volcano/{level}/{comparison}.pdf` – volcano plot per comparison
+- `results/interactive_report.html` – one self-contained interactive report, made with [rnaseq-report](https://github.com/niekwit/rnaseq-report): a tab per level with volcano and MA plots, gene search, normalised counts per gene, a filterable results table and STRING-db enrichment and networks (gene level), plus a Samples tab with mapping rates, PCA and sample distances. Open it in a web browser; it works offline except for the STRING-db gene information popup
+- `results/deseq2/{level}/vst.csv.gz` – variance-stabilised counts (`DESeq2::vst`, `blind = TRUE`), used for the report's sample QC
 
 ### NGS Tracker integration (optional)
 

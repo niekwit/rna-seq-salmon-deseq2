@@ -7,7 +7,8 @@ library(tidyverse)
 library(cowplot)
 
 # get snakemake variables
-files <- snakemake@input[[1]]
+# all Salmon logs (snakemake@input[[1]] would be the first one only)
+files <- unlist(snakemake@input)
 
 # create df for storing mapping rates
 df <- as.data.frame(matrix(ncol = 2, nrow = 0))
@@ -16,8 +17,8 @@ names(df) <- c("sample", "mapping_rate")
 # get sample name and mapping rates from log files
 counter <- 1
 for (x in files) {
-  # get sample name from log
-  sample <- basename(dirname(x))
+  # get sample name from log: results/salmon/{sample}/logs/salmon_quant.log
+  sample <- basename(dirname(dirname(x)))
 
   # get mapping rate from log
   rate <- system(
